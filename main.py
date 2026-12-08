@@ -1,3 +1,4 @@
+
 import numpy as np
 import matplotlib.pyplot as plt
 
@@ -9,48 +10,104 @@ print("First 20 transmitted bits:")
 print(bits[:20])
 
 print("Total number of bits:", len(bits))
+
+
 # BPSK modulation
 symbols = 2 * bits - 1
 
 print("First 20 BPSK symbols:")
 print(symbols[:20])
-# AWGN channel: BER at different SNR values
 
+
+# Generate Rayleigh fading coefficients
+h = np.sqrt(
+    np.random.normal(0, np.sqrt(1/2), num_bits)**2 +
+    np.random.normal(0, np.sqrt(1/2), num_bits)**2
+)
+
+# Apply Rayleigh fading
+faded_signal = h * symbols
+
+
+# BER calculation at different SNR values
 snr_values = [0, 2, 4, 6, 8, 10]
+
 ber_values = []
+rayleigh_ber_values = []
+
 
 for snr_db in snr_values:
 
+    # Convert SNR from dB to linear scale
     snr_linear = 10 ** (snr_db / 10)
 
+    # Generate AWGN noise
     noise = np.random.normal(
         0,
         np.sqrt(1 / (2 * snr_linear)),
         num_bits
     )
 
+    # ---------------- AWGN CHANNEL ----------------
+
     received_signal = symbols + noise
 
-    # Receiver
     detected_bits = (received_signal >= 0).astype(int)
 
-    # BER calculation
     errors = np.sum(bits != detected_bits)
+
     ber = errors / num_bits
 
     ber_values.append(ber)
 
-    print(f"SNR: {snr_db} dB | Errors: {errors} | BER: {ber}")
-    # Plot BER vs SNR
+    print(f"AWGN | SNR: {snr_db} dB | BER: {ber}")
+
+
+    # ---------------- RAYLEIGH CHANNEL ----------------
+
+    rayleigh_received = faded_signal + noise
+
+    rayleigh_detected_bits = (
+        rayleigh_received >= 0
+    ).astype(int)
+
+    rayleigh_errors = np.sum(
+        bits != rayleigh_detected_bits
+    )
+
+    rayleigh_ber = rayleigh_errors / num_bits
+
+    rayleigh_ber_values.append(rayleigh_ber)
+
+    print(f"Rayleigh | SNR: {snr_db} dB | BER: {rayleigh_ber}")
+
+
+# ---------------- PLOT BER COMPARISON ----------------
+
 plt.figure(figsize=(8, 5))
 
-plt.plot(snr_values, ber_values, 'o-', linewidth=2)
+plt.plot(
+    snr_values,
+    ber_values,
+    'o-',
+    label="AWGN"
+)
+
+plt.plot(
+    snr_values,
+    rayleigh_ber_values,
+    's-',
+    label="Rayleigh"
+)
 
 plt.xlabel("SNR (dB)")
 plt.ylabel("Bit Error Rate (BER)")
-plt.title("BER Performance of BPSK over AWGN Channel")
+plt.title("BER Comparison: AWGN vs Rayleigh Fading")
 
+plt.legend()
 plt.grid(True)
 plt.yscale("log")
-plt.savefig("awgn_ber.png", dpi=300)
+
+plt.savefig("ber_comparison.png", dpi=300)
+
 plt.show()
