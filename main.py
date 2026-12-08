@@ -1,0 +1,56 @@
+import numpy as np
+import matplotlib.pyplot as plt
+
+# Generate random binary data
+num_bits = 1000
+bits = np.random.randint(0, 2, num_bits)
+
+print("First 20 transmitted bits:")
+print(bits[:20])
+
+print("Total number of bits:", len(bits))
+# BPSK modulation
+symbols = 2 * bits - 1
+
+print("First 20 BPSK symbols:")
+print(symbols[:20])
+# AWGN channel: BER at different SNR values
+
+snr_values = [0, 2, 4, 6, 8, 10]
+ber_values = []
+
+for snr_db in snr_values:
+
+    snr_linear = 10 ** (snr_db / 10)
+
+    noise = np.random.normal(
+        0,
+        np.sqrt(1 / (2 * snr_linear)),
+        num_bits
+    )
+
+    received_signal = symbols + noise
+
+    # Receiver
+    detected_bits = (received_signal >= 0).astype(int)
+
+    # BER calculation
+    errors = np.sum(bits != detected_bits)
+    ber = errors / num_bits
+
+    ber_values.append(ber)
+
+    print(f"SNR: {snr_db} dB | Errors: {errors} | BER: {ber}")
+    # Plot BER vs SNR
+plt.figure(figsize=(8, 5))
+
+plt.plot(snr_values, ber_values, 'o-', linewidth=2)
+
+plt.xlabel("SNR (dB)")
+plt.ylabel("Bit Error Rate (BER)")
+plt.title("BER Performance of BPSK over AWGN Channel")
+
+plt.grid(True)
+plt.yscale("log")
+plt.savefig("awgn_ber.png", dpi=300)
+plt.show()
