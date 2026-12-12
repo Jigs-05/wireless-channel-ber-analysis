@@ -1,31 +1,79 @@
+
 # Wireless Channel Modeling and BER Performance Analysis
 
-## Overview
-This project investigates the performance of digital wireless communication systems under different channel conditions. It simulates signal transmission through AWGN, Rayleigh fading, and Rician fading channels and compares their effects on communication reliability.
+## Project Overview
+
+This project simulates a digital wireless communication system using Binary Phase Shift Keying (BPSK) modulation.
+
+It compares communication performance under three channel conditions:
+
+- AWGN (Additive White Gaussian Noise)
+- Rayleigh Fading
+- Rician Fading
+
+The performance is evaluated using Bit Error Rate (BER) at different Signal-to-Noise Ratio (SNR) values.
 
 ## Objectives
+
 - Understand basic digital wireless communication.
-- Model different wireless channel conditions.
-- Implement BPSK modulation and demodulation.
-- Calculate Bit Error Rate (BER) at different Signal-to-Noise Ratio (SNR) levels.
-- Compare channel performance using BER vs SNR graphs.
+- Simulate BPSK modulation and demodulation.
+- Study the effects of noise and multipath fading.
+- Compare BER performance under different channel conditions.
 
-## Channel Models
-1. **AWGN Channel:** Represents additive white Gaussian noise.
-2. **Rayleigh Fading Channel:** Models multipath propagation without a dominant line-of-sight component.
-3. **Rician Fading Channel:** Models multipath propagation with a dominant line-of-sight component.
+## Methodology
 
-## Tools and Technologies
+1. Generate 10,000 random binary bits.
+2. Apply BPSK modulation.
+3. Simulate AWGN, Rayleigh and Rician channel conditions.
+4. Add Gaussian noise at different SNR values.
+5. Detect the received bits and calculate BER.
+6. Plot and compare the BER performance.
+
+## Simulation Parameters
+
+| Parameter | Value |
+|---|---|
+| Modulation | BPSK |
+| Number of bits | 10,000 |
+| SNR range | 0–10 dB |
+| SNR step | 2 dB |
+| Rician K-factor | 3 (linear) |
+| Performance metric | BER |
+| Programming language | Python |
+
+## Results
+
+The simulation compares the BER performance of all three channels.
+
+![BER Comparison](ber_comparison.png)
+
+### Observations
+
+- AWGN generally provides the lowest BER.
+- Rician fading performs better than Rayleigh fading in this simulation.
+- Rayleigh fading generally produces the highest BER.
+- BER decreases as SNR increases.
+
+## Technologies Used
+
 - Python
 - NumPy
 - Matplotlib
-- SciPy (if required)
 
-## Expected Results
-The project will generate BER vs SNR plots to compare the performance of the three channel models under varying noise conditions.
+## How to Run
 
-## Project Status
-In Progress
+Install the required libraries:
 
-## Future Scope
-The simulation can be extended to study Doppler effects, MIMO systems, and Space-Time Block Coding (STBC).
+```bash
+pip install -r requirements.txt
+```
+
+Run the simulation:
+
+```bash
+python main.py
+```
+
+## Conclusion
+
+This project demonstrates how different wireless channel conditions affect digital communication reliability. The BER comparison highlights the impact of multipath fading and the advantage of a dominant Line-of-Sight (LOS) component in Rician fading.
