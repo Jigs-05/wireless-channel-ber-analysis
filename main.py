@@ -2,133 +2,91 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
-# Generate random binary data
-num_bits = 1000
+# 1. Generate random binary data
+np.random.seed(42)
+
+num_bits = 10000
 bits = np.random.randint(0, 2, num_bits)
 
-print("First 20 transmitted bits:")
-print(bits[:20])
-
-print("Total number of bits:", len(bits))
-
-
-# BPSK modulation
+# 2. BPSK modulation: 0 -> -1, 1 -> +1
 symbols = 2 * bits - 1
 
-print("First 20 BPSK symbols:")
-print(symbols[:20])
-
-
-# Generate Rayleigh fading coefficients
-h = np.sqrt(
-    np.random.normal(0, np.sqrt(1/2), num_bits)**2 +
-    np.random.normal(0, np.sqrt(1/2), num_bits)**2
+# 3. Generate Rayleigh fading channel
+h_rayleigh = np.sqrt(
+    np.random.normal(0, np.sqrt(0.5), num_bits)**2 +
+    np.random.normal(0, np.sqrt(0.5), num_bits)**2
 )
 
-# Apply Rayleigh fading
-faded_signal = h * symbols
-# Generate Rician fading coefficients
+rayleigh_signal = h_rayleigh * symbols
+
+# 4. Generate Rician fading channel
 K = 3
 
 h_rician = np.sqrt(
-    (np.sqrt(K/(K+1)) + np.random.normal(0, np.sqrt(1/(2*(K+1))), num_bits))**2
-    + np.random.normal(0, np.sqrt(1/(2*(K+1))), num_bits)**2
+    (np.sqrt(K / (K + 1)) +
+     np.random.normal(0, np.sqrt(1 / (2 * (K + 1))), num_bits))**2
+    +
+    np.random.normal(0, np.sqrt(1 / (2 * (K + 1))), num_bits)**2
 )
 
-rician_faded_signal = h_rician * symbols
+rician_signal = h_rician * symbols
 
-# BER calculation at different SNR values
+# 5. Function to calculate Bit Error Rate
+def calculate_ber(received_signal):
+    detected_bits = (received_signal >= 0).astype(int)
+    errors = np.sum(bits != detected_bits)
+    return errors / num_bits
+
+# 6. Calculate BER at different SNR values
 snr_values = [0, 2, 4, 6, 8, 10]
 
-ber_values = []
-rayleigh_ber_values = []
-rician_ber_values = []
+awgn_ber = []
+rayleigh_ber = []
+rician_ber = []
 
 for snr_db in snr_values:
 
     # Convert SNR from dB to linear scale
     snr_linear = 10 ** (snr_db / 10)
 
-    # Generate AWGN noise
+    # Generate Gaussian noise
     noise = np.random.normal(
-        0,
-        np.sqrt(1 / (2 * snr_linear)),
-        num_bits
+        0, np.sqrt(1 / (2 * snr_linear)), num_bits
     )
 
-    # ---------------- AWGN CHANNEL ----------------
+    # AWGN channel
+    awgn_received = symbols + noise
+    awgn_ber.append(calculate_ber(awgn_received))
 
-    received_signal = symbols + noise
+    # Rayleigh channel
+    rayleigh_received = rayleigh_signal + noise
+    rayleigh_ber.append(calculate_ber(rayleigh_received))
 
-    detected_bits = (received_signal >= 0).astype(int)
+    # Rician channel
+    rician_received = rician_signal + noise
+    rician_ber.append(calculate_ber(rician_received))
 
-    errors = np.sum(bits != detected_bits)
-
-    ber = errors / num_bits
-
-    ber_values.append(ber)
-
-    print(f"AWGN | SNR: {snr_db} dB | BER: {ber}")
-
-
-    # ---------------- RAYLEIGH CHANNEL ----------------
-
-    rayleigh_received = faded_signal + noise
-
-    rayleigh_detected_bits = (
-        rayleigh_received >= 0
-    ).astype(int)
-
-    rayleigh_errors = np.sum(
-        bits != rayleigh_detected_bits
+    print(
+        f"SNR: {snr_db} dB | "
+        f"AWGN: {awgn_ber[-1]:.5f} | "
+        f"Rayleigh: {rayleigh_ber[-1]:.5f} | "
+        f"Rician: {rician_ber[-1]:.5f}"
     )
 
-    rayleigh_ber = rayleigh_errors / num_bits
-
-    rayleigh_ber_values.append(rayleigh_ber)
-    # RICIAN CHANNEL
-
-    rician_received = rician_faded_signal + noise
-
-    rician_detected_bits = (rician_received >= 0).astype(int)
-
-    rician_errors = np.sum(bits != rician_detected_bits)
-
-    rician_ber = rician_errors / num_bits
-
-    rician_ber_values.append(rician_ber)
-
-    print(f"Rician | SNR: {snr_db} dB | BER: {rician_ber}")
-    
-    print(f"Rayleigh | SNR: {snr_db} dB | BER: {rayleigh_ber}")
-
-
-# ---------------- PLOT BER COMPARISON ----------------
-
+# 7. Plot BER comparison
 plt.figure(figsize=(8, 5))
 
-plt.plot(
-    snr_values,
-    ber_values,
-    'o-',
-    label="AWGN"
-)
+plt.semilogy(snr_values, awgn_ber, 'o-', label="AWGN")
+plt.semilogy(snr_values, rayleigh_ber, 's-', label="Rayleigh")
+plt.semilogy(snr_values, rician_ber, '^-', label="Rician")
 
-plt.plot(
-    snr_values,
-    rayleigh_ber_values,
-    's-',
-    label="Rayleigh"
-)
-plt.plot(snr_values, rician_ber_values, '^-', label="Rician")
 plt.xlabel("SNR (dB)")
 plt.ylabel("Bit Error Rate (BER)")
 plt.title("BER Comparison: AWGN, Rayleigh and Rician Fading")
 
 plt.legend()
 plt.grid(True)
-plt.yscale("log")
+plt.tight_layout()
 
 plt.savefig("ber_comparison.png", dpi=300)
-
 plt.show()
