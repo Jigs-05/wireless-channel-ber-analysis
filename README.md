@@ -68,7 +68,7 @@ Install the required libraries:
 pip install -r requirements.txt
 ```
 
-Run the simulation:
+Run the simulation :
 
 ```bash
 python main.py
